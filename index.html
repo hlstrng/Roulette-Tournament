@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рулетка — турнирная жеребьёвка</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="icons.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" type="image/svg+xml" href="./roulette-logo.svg">
+</head>
+<body>
+<main>
+<header id="site-header"><h1><i data-icon="CircleDotDashed"></i>Рулетка</h1>
+<div class="site-credit">
+<span>made and designed</span>
+<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.53 7.54c-.18 1.9-.96 6.51-1.36 8.64-.17.9-.51 1.2-.84 1.23-.72.07-1.27-.47-1.97-.93l-2.77-1.86c-1.23-.81-.43-1.26.27-1.99.18-.19 3.38-3.1 3.44-3.37.01-.04.02-.17-.06-.24-.08-.07-.2-.05-.29-.03-.12.03-1.91 1.21-5.38 3.55-.51.35-.97.52-1.38.51-.46-.01-1.34-.26-2-.47-.8-.26-1.44-.4-1.38-.85.03-.23.35-.47.95-.71 3.73-1.62 6.22-2.69 7.46-3.21 3.55-1.48 4.29-1.73 4.77-1.74.11 0 .35.03.5.15.13.1.17.24.18.34.01.1.03.32.02.48z"/></svg>hlstrng</span>
+</div>
+<button id="reset"><i data-icon="RotateCcw"></i>Сбросить</button></header>
+<section id="draw">
+<article id="left">
+<h2><i data-icon="Users"></i>Участники <b id="count"></b></h2>
+<div id="players" class="list"></div>
+<button id="bulk"><i data-icon="ListPlus"></i>Добавить списком</button>
+</article>
+<div id="center">
+<button id="wheel" aria-label="Крутить рулетку">
+<canvas width="1200" height="1200"></canvas><canvas id="labels" width="1200" height="1200" aria-hidden="true"></canvas>
+<span class="hub"><i data-icon="Play"></i><strong>Крутить</strong></span>
+<i data-icon="Triangle" id="pointer"></i>
+</button>
+<button id="fast" class="primary"><i data-icon="Shuffle"></i>Быстрое распределение</button>
+</div>
+<article id="right">
+<h2><i data-icon="Swords"></i>Пары <b id="total"></b></h2>
+<div id="pairs" class="list"></div>
+<button id="jump"><i data-icon="ChevronDown"></i>К турниру</button>
+</article>
+</section>
+<section id="tournament" hidden>
+<header><h1><i data-icon="Trophy"></i>Турнир</h1><button id="back"><i data-icon="ArrowUp"></i>К рулетке</button></header>
+<div id="modeInfo"></div><div id="result" hidden></div>
+<div id="tree"></div>
+</section>
+</main>
+<dialog><form id="form"><h2 id="title"></h2><p id="question"></p><textarea maxlength="10000"></textarea><footer><button type="button" id="cancel">Отмена</button><button class="primary" id="ok">Подтвердить</button></footer></form></dialog>
+<dialog id="modes" aria-labelledby="modeTitle">
+<h2 id="modeTitle">Выберите формат сетки</h2>
+<p>При таком числе участников в некоторых раундах один игрок пройдёт дальше без матча.</p>
+<button data-mode="normal"><i data-icon="Swords"></i><span><strong>Обычная сетка</strong>Победители соседних матчей встречаются друг с другом. Один игрок может получить несколько технических побед подряд.</span></button>
+<button data-mode="shuffle"><i data-icon="Shuffle"></i><span><strong>Сетка с перемешиванием</strong>После каждого раунда пары формируются случайно. Техническую победу разыгрываем среди тех, кто ещё её не получал. Если таких нет, выбираем среди игроков с наименьшим числом технических побед.</span></button>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>
