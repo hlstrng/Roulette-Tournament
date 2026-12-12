@@ -401,7 +401,8 @@ function drawRoutes(){
    const source=col.children[i].querySelector('.row[data-id="'+m.win+'"]')
    if(!source)return
    const y1=center(source),y2=center(target)
-   const d='M0 '+y1+' C'+width*.5+' '+y1+' '+width*.5+' '+y2+' '+width+' '+y2
+   const bend=width*(.2+.6*(i+1)/(state.rounds[r].length+1))
+   const d='M0 '+y1+' H'+bend+' V'+y2+' H'+width
    const group=document.createElementNS(svgNS,'g')
    group.dataset.player=m.win
    for(const cls of ['outline','link']){

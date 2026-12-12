@@ -76,13 +76,13 @@ canvas{display:block;width:100%;border-radius:50%}
 .points strong{width:24px;text-align:center}
 .round{position:relative}
 .match{position:absolute;width:100%}
-.edge{position:absolute;left:100%;top:calc(50% + 15px);width:var(--bend);border-right:1px solid #45566d;border-top:1px solid #45566d;pointer-events:none}
-.edge:after{content:"";position:absolute;left:100%;bottom:0;width:calc(69px - var(--bend));border-top:1px solid #45566d}
+.edge{position:absolute;left:100%;top:calc(50% + 15px);width:var(--bend);border-right:1px solid #565960;border-top:1px solid #565960;pointer-events:none}
+.edge:after{content:"";position:absolute;left:100%;bottom:0;width:calc(69px - var(--bend));border-top:1px solid #565960}
 .edge.up{transform:scaleY(-1)}
 .routes{position:absolute;left:100%;top:0;height:100%;pointer-events:none;fill:none}
 .routes .outline{stroke:#0d0e15;stroke-width:5}
-.routes .link{stroke:#6a9ac8;stroke-width:1.5}
-.routes .highlight .link{stroke:#a5dcff;stroke-width:3}
+.routes .link{stroke:#666971;stroke-width:1.5}
+.routes .highlight .link{stroke:#b0b2b8;stroke-width:2}
 dialog{background:#191e2a;color:white;border:1px solid #36465c;border-radius:20px;padding:26px;width:min(92%,450px)}
 dialog::backdrop{background:#050811ba;backdrop-filter:blur(6px)}
 p{color:#bec9dc;line-height:1.55;overflow-wrap:anywhere}
