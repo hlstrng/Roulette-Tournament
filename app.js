@@ -46,17 +46,19 @@ function distribute(ids){
 const shuffled=()=>state.mode==='shuffle'
 const needsChoice=()=>ready()&&!pending().length&&!state.mode&&!Number.isInteger(Math.log2(assigned().length))
 const sameIds=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i])
+const technical=m=>m.ids.length===1||Boolean(m.withdrawn)
 const playable=m=>m.ids.length===2&&m.ids.every(Boolean)&&!m.win
 function drawNext(winners,rounds,keep){
  const pool=winners.filter(id=>!keep.some(m=>m.ids.includes(id)))
  let bye
  if(pool.length%2){
   const count=new Map()
-  for(const m of rounds.flat())if(m.ids.length===1&&m.win)count.set(m.win,(count.get(m.win)||0)+1)
+  for(const m of rounds.flat())if(technical(m)&&m.win)count.set(m.win,(count.get(m.win)||0)+1)
   const min=Math.min(...pool.map(id=>count.get(id)||0))
   const candidates=pool.filter(id=>(count.get(id)||0)===min)
-  const recent=rounds.at(-1).find(m=>m.ids.length===1)?.win
-  const eligible=candidates.length>1?candidates.filter(id=>id!==recent):candidates
+  const recent=new Set(rounds.at(-1).filter(technical).map(m=>m.win))
+  const alternatives=candidates.filter(id=>!recent.has(id))
+  const eligible=alternatives.length?alternatives:candidates
   const id=eligible[randomIndex(eligible.length)]
   bye=match(pool.splice(pool.indexOf(id),1))
  }
@@ -159,7 +161,7 @@ function remove(id,unpair){
 function control(cmd,name,title,cls=''){
  return '<button data-cmd="'+cmd+'" title="'+title+'" aria-label="'+title+'" class="'+cls+'">'+icon(name)+'</button>'
 }
-function row(id,side,tail=''){
+function row(id,side,tail='',canWithdraw=false){
  const p=player(id)
  if(!p)return '<div class="row empty"><span class="num">—</span><span class="placeholder">Свободно</span></div>'
  const m=first().find(m=>m.ids.includes(id))
@@ -167,6 +169,7 @@ function row(id,side,tail=''){
  const note=escapeText(p.note||'Комментарий')
  return '<div class="row '+(m?'assigned ':'')+(fresh.includes(id)?'fresh ':'')+'" data-id="'+id+'"><span class="num">'+p.id+'</span><span class="name" title="'+escapeText(p.name)+'">'+escapeText(p.name)+'</span>'+
  control('note','MessageSquareMore',note,p.note?'mark':'')+
+ (canWithdraw?control('withdraw','X','Снять игрока с матча','remove'):'')+
  (canRemove?control(side==='pairs'?'unpair':'remove','X',side==='pairs'?'Вернуть в рулетку':'Удалить','remove'):'')+tail+'</div>'
 }
 function render(){
@@ -321,17 +324,18 @@ function bracket(){
 
   const height=158
   return '<div class="round">'+round.map((m,i)=>{
-   const bye=m.ids.length===1
+   const bye=technical(m)
    const active=playable(m)
    const heading='<div class="heading">Матч '+(++num)+(m.waiting?'<span>Жеребьёвка</span>':bye?'<span>Тех. победа</span>':'<button data-cmd="format" '+(active?'':'disabled')+'>БО'+m.bo+'</button>')+'</div>'
    const rows=[0,1].map(k=>{
     const id=m.ids[k]
+    if(id&&id===m.withdrawn)return '<div class="row empty"><span class="placeholder">'+escapeText(player(id).name)+' · снят</span></div>'
     if(!id)return '<div class="row empty"><span class="placeholder">'+(m.waiting?'Ожидание жеребьёвки':bye&&k===1?'Без соперника':'Ожидание победителя')+'</span></div>'
     const score='<div class="points '+(id===m.win?'winner':'')+'">'+
      (active?control('minus'+k,'Minus','Убавить балл'):'')+
      '<strong>'+(bye?icon('Check'):m.score[k])+'</strong>'+
      (active?control('plus'+k,'Plus','Добавить балл'):id===m.win&&!bye?icon('Check'):'')+'</div>'
-    return row(id,'tree',score)
+    return row(id,'tree',score,active)
    }).join('')
    return '<div class="match" style="height:'+height+'px" data-round="'+r+'" data-match="'+i+'">'+heading+'<div class="box" style="flex:none;width:100%">'+rows+'</div></div>'
   }).join('')+'</div>'
@@ -341,10 +345,10 @@ function bracket(){
  result.hidden=rounds.at(-1).length!==1||!final.win||!rounds.every(round=>round.every(m=>m.win))
  if(!result.hidden){
   const id=final.win
-  const games=rounds.flat().filter(m=>m.ids.includes(id)&&m.ids.length===2)
+  const games=rounds.flat().filter(m=>m.ids.includes(id)&&!technical(m))
   const wins=games.filter(m=>m.win===id)
   const foes=wins.map(m=>escapeText(player(m.ids.find(x=>x!==id)).name))
-  const byes=rounds.flat().filter(m=>m.win===id&&m.ids.length===1).length
+  const byes=rounds.flat().filter(m=>m.win===id&&technical(m)).length
   result.innerHTML=icon('Trophy')+'<h3>'+escapeText(player(id).name)+'</h3>Победитель турнира<p>Выиграно матчей — '+wins.length+' из '+games.length+(byes?' · Технических побед — '+byes:'')+'</p><p>Побеждённые соперники — '+foes.join(', ')+'</p>'
  }
 }
@@ -431,6 +435,20 @@ $('#tree').addEventListener('pointerover',e=>{
 $('#tree').addEventListener('pointerleave',()=>{
  for(const route of $('#tree').querySelectorAll('.highlight'))route.classList.remove('highlight')
 })
+function withdraw(id,r,i){
+ const m=state.rounds[r]?.[i]
+ if(!m||!playable(m)||!m.ids.includes(id))return
+ const opponent=m.ids.find(other=>other!==id)
+ if(r===0&&first().every(game=>game===m||game.win||game.ids.length===1)&&(pending().length||draft.trim())){
+  return toast('Сначала распределите оставшихся игроков или удалите их из списка')
+ }
+ modal('Снять игрока '+player(id).name+'?','Техническая победа достанется игроку '+player(opponent).name+'.',()=>{
+  m.withdrawn=id
+  m.win=opponent
+  render()
+  if(!$('#result').hidden)jump()
+ },null,'Снять игрока')
+}
 function score(cmd,r,i){
  if(needsChoice())return chooseMode()
  const round=state.rounds[r],m=round?.[i]
@@ -475,7 +493,8 @@ $('main').addEventListener('click',e=>{
  }else if(cmd==='unpair'||cmd==='remove')remove(id,cmd==='unpair')
  else {
   const {round,match}=button.closest('.match').dataset
-  score(cmd,Number(round),Number(match))
+  if(cmd==='withdraw')withdraw(id,Number(round),Number(match))
+  else score(cmd,Number(round),Number(match))
  }
 })
 $('main').addEventListener('dblclick',e=>{
